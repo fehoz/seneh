@@ -1,15 +1,13 @@
 # seneh
 
-This repository holds seneh, a dependency-free Python helper that makes merge stats on Git repositories predictable.
+With a default limit of 6192 findings, seneh is a single-purpose Python program with no dependencies: point it at a path, read the short report, and use the exit status in scripts.
 
-seneh: compact git utility for merge stats (python)
 
 
 ## Documentation
 
 - [Usage guide](./USAGE.md): commands, flags and exit codes
 - [Design notes](./DESIGN.md): scope and the decisions behind the output format
-- [FAQ](./FAQ.md): common questions about merge stats
 - [Changelog](./CHANGELOG.md): what changed in each release
 - [Examples](./EXAMPLES.md): sample inputs and the reports they produce
 - [Releases](https://github.com/fehoz/seneh/releases) and [wiki](https://github.com/fehoz/seneh/wiki)
@@ -17,6 +15,15 @@ seneh: compact git utility for merge stats (python)
 ## Why
 
 The tool exists because default branch names vary between main, master and others. A related trap is that tags can be lightweight or annotated, with different metadata.
+
+
+## Overview
+
+This repository holds seneh, a dependency-free Python helper that makes merge stats on Git repositories predictable.
+
+seneh: compact git utility for merge stats (python)
+
+- [FAQ](./FAQ.md): common questions about merge stats
 
 ## Install
 
