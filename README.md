@@ -1,45 +1,34 @@
 # seneh
 
-With a default limit of 6192 findings, seneh is a single-purpose Python program with no dependencies: point it at a path, read the short report, and use the exit status in scripts.
+The seneh CLI is a standalone validator for Git merge statistics, needing zero third-party libraries and capping results at 6192 unless changed.
 
+## What it does
 
+Here you will find seneh, a Python helper with no outside packages that brings predictability to merge statistics for Git repos.
 
-## Documentation
+seneh: small Git utility for merge statistics (Python)
 
-- [Usage guide](./USAGE.md): commands, flags and exit codes
-- [Design notes](./DESIGN.md): scope and the decisions behind the output format
-- [Changelog](./CHANGELOG.md): what changed in each release
-- [Examples](./EXAMPLES.md): sample inputs and the reports they produce
-- [Releases](https://github.com/fehoz/seneh/releases) and [wiki](https://github.com/fehoz/seneh/wiki)
+- [Questions people ask](./FAQ.md): answers about merge statistics
 
-## Why
+Give it a path, skim the brief summary, and act on the return code in your scripts.
 
-The tool exists because default branch names vary between main, master and others. A related trap is that tags can be lightweight or annotated, with different metadata.
+## Motivation
 
+This exists since the primary branch may be called main, master or something else. Another pitfall: a tag is either lightweight or annotated, and each carries different metadata.
 
-## Overview
-
-This repository holds seneh, a dependency-free Python helper that makes merge stats on Git repositories predictable.
-
-seneh: compact git utility for merge stats (python)
-
-- [FAQ](./FAQ.md): common questions about merge stats
-
-## Install
+## Setup
 
 ```sh
 pip install git+https://github.com/fehoz/seneh
 ```
+No runtime packages; tried on Python 3.10+.
 
-No runtime dependencies. Tested with Python 3.10+.
-
-## Usage
+## Running the command
 
 ```sh
 python -m seneh input.git
 ```
-
-Or from code:
+As a library:
 
 ```python
 from main import run
@@ -47,49 +36,48 @@ from main import run
 status = run(["--fix", "data.git"])
 print(status)
 ```
+The process returns 0 if all refs are fine, 1 if anything deserves a look, and 2 when the input is invalid.
 
-Exit status is 0 when every ref passes, 1 when something needs attention, 2 on bad input.
+## Switches
 
-## Options
-
-| Flag | What it does |
+| Switch | Behaviour |
 |---|---|
-| `--max N` | stop after N refs |
-| `--report json` | print findings as one JSON object per line |
-| `--quiet` | print nothing, only set the exit code |
-| `--fix` | write a corrected copy next to the input |
+| `--max N` | process no more than N refs |
+| `--report json` | emit each result as its own JSON line |
+| `--quiet` | stay silent and just return the code |
+| `--fix` | save a repaired version alongside the original |
 
-## Edge cases it handles
+## Tricky situations covered
 
-- Branch names can contain slashes, which look like paths.
-- Commit dates and author dates differ after a rebase.
-- Merged branches are not always deleted on the remote.
+- A slash is legal in a branch name, making it resemble a path.
+- After rebasing, the committer timestamp no longer matches the author timestamp.
+- A remote may still hold branches that were already merged.
 
-## FAQ
+## Questions and answers
 
-**Why not use a bigger library?**
-Use one if you already depend on it. This is for scripts and CI jobs where a single file is easier to audit.
+**Should I pick a larger package instead?**
+Do so if it is in your project already. This one targets scripts and build jobs, where reviewing one file is simpler.
 
-**What about very large inputs?**
-It streams refs where the format allows, so memory stays roughly flat.
+**How does it cope with huge inputs?**
+Where the format permits, refs are streamed, keeping memory use fairly level.
 
-**Does it change my Git repositories?**
-Only with `--fix`, and then it writes a new file; the input is never modified in place.
+**Are my Git repos altered?**
+Just when you pass `--fix`, and even then the result goes to a separate file, leaving the original as it was.
 
 
-## Limitations
+## Trade-offs
 
-It does not try to repair every malformed ref; it reports what it cannot handle.
+Not every broken ref gets fixed; anything it cannot process is reported.
 
-## Contributing
+## Sending changes
 
-Small pull requests with a test case are welcome.
+Compact patches that include a test are appreciated.
 
-## Background
+## Git pitfalls in brief
 
-Default branch names vary between main, master and others. Tags can be lightweight or annotated, with different metadata. Branch names can contain slashes, which look like paths. Commit dates and author dates differ after a rebase. Merged branches are not always deleted on the remote. Shallow clones hide history that age checks depend on.
+The primary branch may be called main, master or something else. A tag is either lightweight or annotated, with its own metadata. A slash is legal in a branch name, making it resemble a path. Rebasing makes committer and author timestamps diverge. A remote may still hold merged branches. A shallow clone lacks the history that checks on age rely upon.
 
-## Example report
+## Sample findings
 
 ```
 seneh: ref 1: warn - default branch names vary between main, master and others
@@ -99,15 +87,22 @@ seneh: ref 4: fix - commit dates and author dates differ after a rebase
 seneh: ref 5: ok - merged branches are not always deleted on the remote
 seneh: ref 6: warn - shallow clones hide history that age checks depend on
 ```
+## Test suite
 
-## Testing
+Each pitfall runs through main.py and must match a saved report byte for byte. Add both files for any bug you repair.
 
-The test suite feeds each edge case above through the main.py entry point and compares the report byte for byte with a stored expectation. Add a fixture and an expected report for every bug you fix.
+## Principles
 
-## Design choices
+All behaviour comes from switches; no settings file exists. Out of the box it is rigorous, and switches loosen it. Ordering is fixed to keep output steady.
 
-There is no configuration file, only flags. Defaults are strict; flags relax them. Findings are sorted so output is stable.
+## Releases
 
-## Changelog
+- 0.1.0: the initial version.
 
-- 0.1.0: first release.
+## More reading
+
+- [How to use it](./USAGE.md): switches and return codes
+- [How it is built](./DESIGN.md): scope and report format
+- [Release notes](./CHANGELOG.md): per-version differences
+- [Worked samples](./EXAMPLES.md): inputs with their output
+- [Downloads](https://github.com/fehoz/seneh/releases) plus the [project wiki](https://github.com/fehoz/seneh/wiki)
